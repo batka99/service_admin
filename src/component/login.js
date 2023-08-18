@@ -42,7 +42,7 @@ function Login() {
     <body className="hold-transition login-page">
 <div className="login-box col-md-12">
   <div className="login-logo mt-4">
-    <a href="#"><b>EZ coffee</b></a>
+    <h5 href="#"><b>EZ coffee</b></h5>
     
   </div>
   <div className="card">

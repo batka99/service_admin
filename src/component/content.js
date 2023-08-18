@@ -177,7 +177,7 @@ const getYearData = (e) => {
       // onSelect={getDate} 
       onChange={(date) => setStartDate(date)}       
       />
-      <button onClick={getDayData} className="btn mb-4 bg-warning">Шалгах</button>
+      <button onClick={getDayData} className="btn mb-4 bg-success">Шалгах</button>
 
       </div>
         <div className="row">
@@ -190,7 +190,7 @@ const getYearData = (e) => {
                 <h5> Орлого: {dayIcome}₮</h5>
               </div>
               <div className="icon">
-                <i className="ion ion-bag" />
+                <i className="ion ion-cash" />
               </div>
               {/* <a href="#" className="small-box-footer">Дэлгэрэнгүй <i className="fas fa-arrow-circle-right" /></a> */}
             </div>
@@ -214,7 +214,7 @@ const getYearData = (e) => {
                 <h5> Орлого: {monthIcome}₮</h5>
               </div>
               <div className="icon">
-                <i className="ion ion-person-add" />
+                <i className="ion ion-calendar" />
               </div>
             </div>
           </div>
@@ -245,9 +245,9 @@ const getYearData = (e) => {
       </div>
       {/* ./card-header */}
       <div className="card-body">
-        <table className="table table-bordered table-striped ">
+        <table className="table  table-striped ">
           <thead>
-            <tr style={{textAlign:"center"}}>
+            <tr style={{textAlign:"center"}} className="bg-success">
               <th>№</th>
               <th>Төрөл</th>
               <th>Огноо</th>
@@ -266,6 +266,8 @@ const getYearData = (e) => {
             </tr></>): <td colSpan={5}>Одоогоор захиалга хийгдээгүй байна.</td>}
           </tbody>
         </table>
+
+
 
 
       </div>
