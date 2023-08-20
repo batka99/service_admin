@@ -23,18 +23,9 @@ function Aside() {
         <aside className="main-sidebar sidebar-dark-primary elevation-4">
         <Link href="#" className="brand-link">
           <img src="dist/img/ez-logo.png" alt="" className="brand-image elevation-3"  />
-          <span className="brand-text font-weight-light">EZ-coffee to go</span>
+          <span className="brand-text font-weight-light">EZ23/01</span>
         </Link>
-        <div className="sidebar">
-          <div className="user-panel mt-3 pb-3 mb-3 d-flex">
-            <div className="image">
-              <img src="dist/img/user2-160x160.jpg" className="img-circle elevation-2" alt="User Image" />
-            </div>
-            <div className="info">
-              <Link href="#" className="d-block">Батсүрэн</Link>
-            </div>
-          </div>
-    
+        <div className="sidebar">    
           <nav className="mt-2">
             <ul className="nav nav-pills nav-sidebar flex-column" data-widget="treeview" role="menu" data-accordion="true">
               <li className="nav-item">

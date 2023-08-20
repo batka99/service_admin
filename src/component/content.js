@@ -1,10 +1,14 @@
 import DatePicker from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
+import { onAuthStateChanged, signOut  } from "firebase/auth";
 import mn from 'date-fns/locale/mn';
 import React, { useState, useEffect } from 'react';
 import { getDatabase, ref,onValue, update, orderByChild, equalTo, query, push, child, where, startAt } from "firebase/database";
 import axios from "axios";
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { auth } from './auth/auth';
+
+const userId = await AsyncStorage.getItem("websqtransmission:higlin909121e")
 
 
 function Content(props) {
@@ -12,13 +16,69 @@ function Content(props) {
   const [dayData, setDayData] = useState();
   const [monthData, setMonthData] = useState();
   const [yearData, setYearData] = useState();
-  const [dataProduct, setDataProduct] = useState();
-  const [dayIcome, setDayIncome] = useState();
+  // const [userId, setUsers] = useState();
+  const [dayIcome, setDayIncome] = useState(); 
   const [monthIcome, setMonthIncome] = useState();
+
   const [yearIcome, setYearIncome] = useState();
+
   const [days, setDays] = useState(new Date());
   const db = getDatabase();
-  const userId = "0wlJUUVmkOfVKVD9sJRiUFA7Xq62"
+  
+  
+
+ useEffect(() => {
+
+     
+
+
+
+        
+        // onAuthStateChanged(auth, (user) => {
+        //   if (user) {
+        //     // User is signed in, see docs for a list of available properties
+        //     // https://firebase.google.com/docs/reference/js/firebase.User
+        //     const uid = user.uid;
+        //     console.log("aaaaaaaaaaaaaaaaaaaaa" + uid)
+        //     setUsers(uid)
+        //     // ...
+        //     console.log("uid", uid)
+            
+        //   } else {
+        //     // User is signed out
+        //     // ...
+
+        //   }
+        // });
+
+
+    const refUrl = query(ref(db, `data/${userId}/sales`), orderByChild("date"), equalTo(`${startDate.getFullYear()}-${startDate.getMonth()+1}-${startDate.getDate()}`))
+              onValue(refUrl, (snapshot) => {
+                const data = snapshot.val()
+                const dataList = [];
+                if(data===null){
+                  setDayData(false)
+                }else{
+                for (let id in data) 
+                  {dataList.push({id, ...data[id] });}
+                  setDayData(dataList);
+
+                  const arr = Object.entries(dataList)
+                  let sum = 0;
+                  arr.forEach(el=>{
+                    setDayIncome(sum += parseInt(el[1].price))
+                  })
+                  
+      
+                }
+              });
+
+              getDayData();
+              getMonthData();
+              getYearData();
+
+
+}, []);
 
   const addData =()=>{    
     
@@ -113,40 +173,7 @@ const getYearData = (e) => {
 }
 
 
-  useEffect(() => {
-    // axios.get('https://ez-coffee-2bf21-default-rtdb.asia-southeast1.firebasedatabase.app/data/timePiker.json').then(response=>{
-    //   const arr = Object.entries(response.data)
-    //   console.log("========>"  + response.data)
-    //   arr.forEach(el=>console.log(el[1].type))
-    // })
-    
-      const refUrl = query(ref(db, `data/${userId}/sales`), orderByChild("date"), equalTo(`${startDate.getFullYear()}-${startDate.getMonth()+1}-${startDate.getDate()}`))
-                onValue(refUrl, (snapshot) => {
-                  const data = snapshot.val()
-                  const dataList = [];
-                  if(data===null){
-                    setDayData(false)
-                  }else{
-                  for (let id in data) 
-                    {dataList.push({id, ...data[id] });}
-                    setDayData(dataList);
 
-                    const arr = Object.entries(dataList)
-                    let sum = 0;
-                    arr.forEach(el=>{
-                      setDayIncome(sum += parseInt(el[1].price))
-                    })
-                    
-        
-                  }
-                });
-
-                getDayData();
-                getMonthData();
-                getYearData();
-
-  
-  }, []);
   
 
     
@@ -161,7 +188,7 @@ const getYearData = (e) => {
           </div>
           <div className="col-sm-6">
             <ol className="breadcrumb float-sm-right">
-              <li className="breadcrumb-item active">EZ coffee to go</li>
+              <li className="breadcrumb-item active"> <p>EZ COFFEE TO GO</p></li>
             </ol>
           </div>
         </div>
@@ -247,7 +274,7 @@ const getYearData = (e) => {
       <div className="card-body">
         <table className="table  table-striped ">
           <thead>
-            <tr style={{textAlign:"center"}} className="bg-success">
+            <tr style={{textAlign:"center"}} className="bg-success" >
               <th>№</th>
               <th>Төрөл</th>
               <th>Огноо</th>

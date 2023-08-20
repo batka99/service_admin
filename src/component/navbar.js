@@ -72,8 +72,7 @@ function Navbar(props) {
 
             <li className="nav-item">
             <Link className="nav-link" data-widget="control-sidebar" data-controlsidebar-slide="true" href="" role="button">
-            <i class="fa-solid fa-right-from-bracket"></i>
-                <Link onClick={handleLogout}>Гарах</Link>
+            <i onClick={handleLogout} class="fas fa-arrow-right"></i>
             </Link>
             </li>
         </ul>

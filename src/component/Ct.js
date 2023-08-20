@@ -2,6 +2,7 @@ import DatePicker from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
 import mn from 'date-fns/locale/mn';
 import React, {useState, useEffect} from 'react';
+import { auth } from './auth/auth';
 import {
     getDatabase,
     ref,
@@ -19,7 +20,10 @@ import axios from "axios";
 import AsyncStorage from '@react-native-async-storage/async-storage';
 const db = getDatabase();
 
-const userId = "0wlJUUVmkOfVKVD9sJRiUFA7Xq62"
+const userId = await AsyncStorage.getItem("websqtransmission:higlin909121e")
+// const userId = auth.currentUser.uid
+
+
 
 
 function Cs() {
@@ -63,6 +67,8 @@ function Cs() {
 
 
     useEffect(() => {
+      console.log(auth)
+      console.log("up shuu")
 
         const mixer1Url = query(ref(db, `data/${userId}/config/clean/mixer1`))
         onValue(mixer1Url, (snapshot) => {
@@ -101,13 +107,12 @@ function Cs() {
                             </div>
                             <div className="col-sm-6">
                                 <ol className="breadcrumb float-sm-right">
-                                    <li className="breadcrumb-item active">EZ coffee to go</li>
+                                    <li className="breadcrumb-item active">EZ COFFEE TO GO</li>
                                 </ol>
                             </div>
                         </div>
                     </div>
                 </div>
-
                 <section className="content">
                     <div className="container-fluid">
                         {/* /.row */}
