@@ -40,9 +40,18 @@ function Aside() {
               </li>
               <li className="nav-item ">
                 <a href="/settings" className="nav-link">
-                <i class="nav-icon far fa-plus-square"></i>
+                <i className="nav-icon far fa-plus-square"></i>
                   <p>
                     Тохиргоо
+                  </p>
+                </a>
+    
+              </li>
+              <li className="nav-item ">
+                <a href="/controller" className="nav-link">
+                <i className="nav-icon far fa-plus-square"></i>
+                  <p>
+                    Удирдлага
                   </p>
                 </a>
     

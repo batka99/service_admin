@@ -14,6 +14,7 @@ const userId = await AsyncStorage.getItem("websqtransmission:higlin909121e")
 function Content(props) {
   const [startDate, setStartDate] = useState(new Date());
   const [dayData, setDayData] = useState();
+  const [name, setName] = useState();
   const [monthData, setMonthData] = useState();
   const [yearData, setYearData] = useState();
   // const [userId, setUsers] = useState();
@@ -50,6 +51,16 @@ function Content(props) {
 
         //   }
         // });
+
+        const refName = query(ref(db, `data/${userId}/name`))
+        onValue(refName, (snapshot) => {
+          const data = snapshot.val()
+          if(data===null){
+            setName(false)
+          }else{
+            setName(data)
+          }
+        });
 
 
     const refUrl = query(ref(db, `data/${userId}/sales`), orderByChild("date"), equalTo(`${startDate.getFullYear()}-${startDate.getMonth()+1}-${startDate.getDate()}`))
@@ -124,9 +135,16 @@ function Content(props) {
               if(data===null){
                 setDayData(false)
               }else{
+                
                 for (let id in data) 
               {dataList.push({id, ...data[id] });}
-                setDayData(dataList);
+              setDayData(dataList);
+              console.log("dataList");
+                const arr = Object.entries(dataList)
+                    let sum = 0;
+                    arr.forEach(el=>{
+                      setDayIncome(sum += parseInt(el[1].price))
+                    })
 
               }
             });
@@ -184,11 +202,11 @@ const getYearData = (e) => {
       <div className="container-fluid">
         <div className="row mb-2">
           <div className="col-sm-6">
-            <h1 className="m-0">Мэдээллийн самбар</h1>
+            <h1 className="m-0">{name}</h1>
           </div>
           <div className="col-sm-6">
             <ol className="breadcrumb float-sm-right">
-              <li className="breadcrumb-item active"> <p>EZ COFFEE TO GO</p></li>
+              <li className="breadcrumb-item active"> <p>Мэдээллийн самбар</p></li>
             </ol>
           </div>
         </div>
@@ -271,15 +289,16 @@ const getYearData = (e) => {
         <h3 className="card-title">Хуулга</h3>
       </div>
       {/* ./card-header */}
-      <div className="card-body">
-        <table className="table  table-striped ">
+      <div className="card-body col-12">
+        <table className="table  table-sm ">
           <thead>
             <tr style={{textAlign:"center"}} className="bg-success" >
               <th>№</th>
-              <th>Төрөл</th>
+              <th>Нэр</th>
               <th>Огноо</th>
               <th>Цаг</th>
               <th>Үнэ</th>
+              <th>Төрөл</th>
             </tr>
           </thead>
           <tbody style={{textAlign:"center"}}>
@@ -290,6 +309,7 @@ const getYearData = (e) => {
               <td>{item.date}</td>
               <td>{item.time}</td>
               <td style={{color:"green"}}>{item.price}₮</td>
+              <td >{item.payment}</td>
             </tr></>): <td colSpan={5}>Одоогоор захиалга хийгдээгүй байна.</td>}
           </tbody>
         </table>

@@ -3,18 +3,15 @@ import "react-datepicker/dist/react-datepicker.css";
 import mn from 'date-fns/locale/mn';
 import React, {useState, useEffect} from 'react';
 import { auth } from './auth/auth';
+import swal from 'sweetalert';
 import {
     getDatabase,
     ref,
     onValue,
     update,
-    orderByChild,
-    equalTo,
+
     query,
-    push,
-    child,
-    where,
-    startAt
+
 } from "firebase/database";
 import axios from "axios";
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -32,6 +29,10 @@ function Cs() {
     const [mixer2, setMixer2] = useState();
     const [status, setStatus] = useState();
     const [service, setService] = useState();
+    const [test, setTest] = useState();
+    const [reboot, setReboot] = useState();
+    const [checkApp, setCheckApp] = useState();
+    const [water, setWater] = useState();
 
 
     const onMixer1 = () => {
@@ -55,12 +56,51 @@ function Cs() {
         });
     }
     const onService = () => {
-        update(ref(db, `data/${userId}/config`), {service: true}).then(() => {
+        update(ref(db, `data/${userId}/config`), {service: "service"}).then(() => {
             console.log("on")
         });
     }
     const offService = () => {
-        update(ref(db, `data/${userId}/config`), {service: false}).then(() => {
+        update(ref(db, `data/${userId}/config`), {service: "normal"}).then(() => {
+            console.log("off")
+        });
+    }
+
+    const checkVending = () => {
+        update(ref(db, `data/${userId}/config`), {test: true }).then(() => {
+            console.log("off")
+        });
+    }
+    const rebootApp = () => {
+
+
+        swal({
+            title: "Та дэлгэцийг унтрааж RESTART хийхдээ итгэлтэй байна уу?",
+            icon: "warning",
+            buttons: true,
+            dangerMode: false,
+            
+          })
+          .then((willDelete) => {
+            if (willDelete) {
+                update(ref(db, `data/${userId}/config`), {rebootApp: true }).then(() => {
+                    console.log("off")
+                });
+              swal("Дэлгэцийг RESTART хийж байна", {
+                icon: "success",
+              });
+            } else {
+              swal("Цуцлагдлаа");
+            }
+          });
+
+
+
+
+        
+    }
+    const chekAppVending = () => {
+        update(ref(db, `data/${userId}/config`), {check: true }).then(() => {
             console.log("off")
         });
     }
@@ -86,10 +126,35 @@ function Cs() {
             const data = snapshot.val()
             setStatus(data)
         });
+        const testUrl = query(ref(db, `data/${userId}/config/test`))
+        onValue(testUrl, (snapshot) => {
+            const data = snapshot.val()
+            setTest(data)
+        });
+        const rebootAppUrl = query(ref(db, `data/${userId}/config/rebootApp`))
+        onValue(rebootAppUrl, (snapshot) => {
+            const data = snapshot.val()
+            setReboot(data)
+        });
+        const checkAppUrl = query(ref(db, `data/${userId}/config/check`))
+        onValue(checkAppUrl, (snapshot) => {
+            const data = snapshot.val()
+            setCheckApp(data)
+        });
         const serviceUrl = query(ref(db, `data/${userId}/config/service`))
         onValue(serviceUrl, (snapshot) => {
             const data = snapshot.val()
-            setService(data)
+            if(data == "normal"){
+                setService(false)
+            
+            }
+            else if(data == "water"){
+                setService(true)
+            }
+            
+            else{
+                setService(true)
+            }
         });
 
 
@@ -123,31 +188,83 @@ function Cs() {
                                         <h3 className="card-title">Мэдээлэл</h3>
                                     </div>
                                     <div className="card-body">
-                                        <table class="table table-bordered">
+                                        <table className="table table-bordered">
                                             <thead>
                                                 <tr>
                                                     <th scope="col">#</th>
-                                                    <th scope="col">Код</th>
-                                                    <th scope="col">Төрөл</th>
-                                                    <th scope="col">Төлөв</th>
+                                              
+                                                    <th scope="col">Зориулалт</th>
+                                                    <th scope="col">Удирдлага </th>
                                                 </tr>
                                             </thead>
                                             <tbody>
                                                 <tr>
                                                     <th scope="row">1</th>
-                                                    <td>23EZ/01</td>
-                                                    <td>Кофены автомат машин</td>
-                                                    <td> {
-                                                        status ? <div class="btn btn-app bg-success">
-                                                            <span class="badge bg-teal">Хэвийн</span>
-                                                            <i class="nav-icon far fa-circle text-white"></i>
+                                                
+                                                    <td>Кофены автомат машины төлөв шалгах <p className="text-red">/товчийг дарсны дараа хэсэг хугацааны дараа буцаад хэвийн төлөвт шилжихгүй бол таны машинд ямар нэгэн алдаа гарсан эсвэл унтарсан гэсэн үг. /</p></td>
+                                                    <td> 
+                                                        <div className="row">
+                                                            
+                                                            { test ? <div className="btn btn-app bg-danger">
+                                                        <span className="badge bg-warning">Хэвийн бус</span>
+                                                        <i className="nav-icon far fa-circle text-warning"></i>
+                                                        Deactive
+                                                    </div>  : <div onClick={checkVending} className="btn btn-app bg-success">
+                                                            <span className="badge bg-teal">Хэвийн</span>
+                                                            <i className="nav-icon far fa-circle text-white"></i>
                                                             Active
-                                                        </div> : <div class="btn btn-app bg-danger">
-                                                            <span class="badge bg-warning">Хэвийн бус</span>
-                                                            <i class="nav-icon far fa-circle text-warning"></i>
-                                                            Deactive
                                                         </div>
-                                                    } </td>
+                                                        }
+                                                
+                                                        </div>
+                                                        
+                                                        
+                                                     </td>
+                                                </tr>
+                                                <tr>
+                                                    <th scope="row">2</th>
+                                                
+                                                    <td>Программын ажиллагаа шалгах <p className="text-red">/товчийг дарсны дараа хэсэг хугацааны дараа буцаад хэвийн төлөвт шилжихгүй бол таны программд ямар нэгэн алдаа гарсан эсвэл программ гарсан гэсэн үг /</p></td>
+                                                    <td> 
+                                                        <div className="row">
+                                                            { checkApp ? <div className="btn btn-app bg-danger">
+                                                        <span className="badge bg-warning">Хэвийн бус</span>
+                                                        <i className="nav-icon far fa-circle text-warning"></i>
+                                                        Deactive
+                                                    </div>  : <div onClick={chekAppVending} className="btn btn-app bg-success">
+                                                            <span className="badge bg-teal">Хэвийн</span>
+                                                            <i className="nav-icon far fa-circle text-white"></i>
+                                                            Active
+                                                        </div>
+                                                        }
+                                                
+                                                        </div>
+                                                        
+                                                        
+                                                     </td>
+                                                </tr>
+                                                <tr>
+                                                    <th scope="row">3</th>
+                                             
+                                                    <td>Дэлгэцийг унтрааж RESTART хийх <p className="text-red">/дэлгэцийг унтрааж программыг дахин эхлүүлнэ. /</p></td>
+                                                    <td> 
+                                                        <div className="row">
+                                                            
+                                                            { reboot ? <div className="btn btn-app bg-danger">
+                                                        <span className="badge bg-warning">Хэвийн бус</span>
+                                                        <i className="nav-icon far fa-circle text-warning"></i>
+                                                        Deactive
+                                                    </div>  : <div onClick={rebootApp} className="btn btn-app bg-success">
+                                                            <span className="badge bg-teal">Хэвийн</span>
+                                                            <i className="nav-icon far fa-circle text-white"></i>
+                                                            Active
+                                                        </div>
+                                                        }
+                                                
+                                                        </div>
+                                                        
+                                                        
+                                                     </td>
                                                 </tr>
                                             </tbody>
                                         </table>
@@ -171,16 +288,16 @@ function Cs() {
                                                         {
                                                         mixer1 ? <>
                                                             <div onClick={offMixer1}
-                                                                class="btn btn-app bg-danger">
-                                                                <span class="badge bg-teal p-2">on</span>
-                                                                <i class="fas fa-stop"></i>
+                                                                className="btn btn-app bg-danger">
+                                                                <span className="badge bg-teal p-2">on</span>
+                                                                <i className="fas fa-stop"></i>
                                                                 Холигч 1
                                                             </div>
                                                         </> : <>
                                                             <div onClick={onMixer1}
-                                                                class="btn btn-app bg-success">
-                                                                <span class="badge bg-warning p-2">off</span>
-                                                                <i class="fas fa-play"></i>
+                                                                className="btn btn-app bg-success">
+                                                                <span className="badge bg-warning p-2">off</span>
+                                                                <i className="fas fa-play"></i>
                                                                 Холигч 1
                                                             </div>
                                                         </>
@@ -202,16 +319,16 @@ function Cs() {
                                                         {
                                                         mixer2 ? <>
                                                             <div onClick={offMixer2}
-                                                                class="btn btn-app bg-danger">
-                                                                <span class="badge bg-teal p-2">on</span>
-                                                                <i class="fas fa-stop"></i>
+                                                                className="btn btn-app bg-danger">
+                                                                <span className="badge bg-teal p-2">on</span>
+                                                                <i className="fas fa-stop"></i>
                                                                 Холигч 2
                                                             </div>
                                                         </> : <>
                                                             <div onClick={onMixer2}
-                                                                class="btn btn-app bg-success">
-                                                                <span class="badge bg-warning p-2">off</span>
-                                                                <i class="fas fa-play"></i>
+                                                                className="btn btn-app bg-success">
+                                                                <span className="badge bg-warning p-2">off</span>
+                                                                <i className="fas fa-play"></i>
                                                                 Холигч 2
                                                             </div>
                                                         </>
@@ -227,19 +344,19 @@ function Cs() {
                                                     </div>
 
                                                     <div className="card-body">
-                                                        <p className="card-text">Засвар үйлчилгээ хийх болон автомат машиныг идэвхгүй болгох шаардлагатай үед ашиглана.</p>
+                                                        <p className="card-text">Ус сольсны дараа автомат машиныг хэвийн төлөвт шилжүүлэх болон автомат машиныг идэвхгүй болгох шаардлагатай үед ашиглана.</p>
                                                         {
-                                            service ? <div class="btn btn-app bg-success"
-                                                onClick={offService}>
-                                                <span class="badge bg-teal">Хэвийн</span>
-                                                <i class="nav-icon far fa-circle text-white"></i>
-                                                Active
-                                            </div> : <div class="btn btn-app bg-danger"
-                                                onClick={onService}>
-                                                <span class="badge bg-warning">Засварын</span>
-                                                <i class="nav-icon far fa-circle text-warning"></i>
-                                                Deactive
-                                            </div>
+                                            service ? <div className="btn btn-app bg-danger"
+                                            onClick={offService}>
+                                            {water? <span className="badge bg-warning">Ус дууссан</span> : <span className="badge bg-warning">Засварын</span>}
+                                            <i className="nav-icon far fa-circle text-warning"></i>
+                                            Засварын
+                                        </div> : <div className="btn btn-app bg-success"
+                                            onClick={onService}>
+                                            <span className="badge bg-teal">Хэвийн</span>
+                                            <i className="nav-icon far fa-circle text-white"></i>
+                                            Хэвийн
+                                        </div>  
                                         } </div>
                                                 </div>
                                             </div>
