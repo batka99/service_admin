@@ -23,6 +23,7 @@ function App() {
           <Route path="/" element={<Login/>}/>
           <Route path="/settings" element={<Setting/>}/>
           <Route path="/controller" element={<Controller/>}/>
+          <Route path="/old" element={<Controller/>}/>
         </Routes>
     </div>
     </Router>

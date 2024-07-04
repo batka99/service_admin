@@ -1,9 +1,8 @@
 import React, {useState} from 'react';
 import {signInWithEmailAndPassword} from 'firebase/auth';
 import {auth} from '../component/auth/auth';
-import {NavLink, useNavigate} from 'react-router-dom'
-import {Button} from 'bootstrap';
-import logo from '../images/ez-logo.png';
+import { useNavigate} from 'react-router-dom'
+import logo from '../images/logodark.png';
 
 function Login() {
     const navigate = useNavigate();
@@ -15,23 +14,15 @@ function Login() {
     const onLogin = (e) => {
         e.preventDefault();
         signInWithEmailAndPassword(auth, email, password).then((userCredential) => { // Signed in
-            const user = userCredential.user;
             navigate("/home")
         }).catch((error) => {
-
             const errorCode = error.code;
             const errorMessage = error.message;
             console.log(errorCode, errorMessage)
-            setEmail("")
-            setPassword("")
             setError(errorCode)
-
-
         });
 
     }
-
-
     return (
         <>
             <div className="hold-transition login-page">
@@ -44,16 +35,15 @@ function Login() {
                         }>
                             <img src={logo}
                                 alt="Logo"
-                                width={90}
-                                height={110}
+                                width={200}
+                                height={80}
                                 className='mb-4 mt-4'/>
+                            <form>
                             <div className="input-group mb-3">
                                 <input type="email" className="form-control" placeholder="Email" required
                                     onChange={
                                         (e) => {
-                                            setError("")
                                             setEmail(e.target.value)
-
                                         }
                                     }/>
                                 <div className="input-group-append">
@@ -66,7 +56,6 @@ function Login() {
                                 <input type="password" className="form-control" placeholder="Password"
                                     onChange={
                                         (e) => {
-                                            setError("")
                                             setPassword(e.target.value)
                                         }
                                     }/>
@@ -76,6 +65,14 @@ function Login() {
                                     </div>
                                 </div>
                             </div>
+                            <div className="col-12">
+                                    <button type='submit' onClick={onLogin}
+                                        className="btn mb-4 border border-dark"
+                                        style={
+                                            {backgroundColor: "red", color:"white"}
+                                    }>Нэвтрэх</button>
+                                </div>
+                            </form>
                             {
                             error ? <p style={
                                 {color: "red"}
@@ -90,13 +87,7 @@ function Login() {
                                         </label>
                                     </div>
                                 </div> */}
-                                <div className="col-12">
-                                    <button onClick={onLogin}
-                                        className="btn mb-4 border border-dark"
-                                        style={
-                                            {backgroundColor: "#adff2f", color:"black"}
-                                    }>Нэвтрэх</button>
-                                </div>
+                              
                             </div>
                         </div>
 
