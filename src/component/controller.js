@@ -2,10 +2,10 @@ import Ct from "./Ct";
 import Footer from "./footer";
 import Navbar from "./navbar";
 import React, { useState, useEffect } from 'react';
-import { onAuthStateChanged, signOut  } from "firebase/auth";
+import { onAuthStateChanged, signOut, getAuth  } from "firebase/auth";
 import { useNavigate } from 'react-router-dom';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-
+import { getDoc, doc, orderBy, getDocs, collection,getFirestore  } from "firebase/firestore";
 import {getDatabase, ref, onValue, update, query, } from "firebase/database";
 import { auth } from './auth/auth';
 import Aside from "./aside";
@@ -15,11 +15,12 @@ import swal from 'sweetalert';
 
 
 
-const db = getDatabase();
 
+// const db = getDatabase();
+const db = getFirestore(); 
 
-const userId = await AsyncStorage.getItem("websqtransmission:higlin909121e")
-
+const branchNumber = await AsyncStorage.getItem('branchNumber',);
+const branchTitle = await AsyncStorage.getItem("branchTitle")
 
 
 
@@ -28,64 +29,105 @@ const userId = await AsyncStorage.getItem("websqtransmission:higlin909121e")
 
 function Controller() {
   const navigate = useNavigate();
-  const [user, setUser] = useState('');
-  const [americanoStatus, setAmericanoStatus] = useState();
-  const [latteStatus, setLatteStatus] = useState();
-  const [capStatus, setCapStatus] = useState();
-  const [mokachinoStatus, setMokachinoStatus] = useState();
-  const [hotChocolateStatus, setChocolateStatus] = useState();
+  const [firstStatus, setFirst] = useState();
+  const [secondStatus, setSecond] = useState();
+  const [thirdStatus, setThird] = useState();
+  const [fouthStatus, setFourth] = useState();
+  const [fifthStatus, setFifth] = useState();
+  const [sixthStatus, setSixth] = useState();
   const [cupStatus, setCupStatus] = useState();
 
+  const [user, setUser] = useState(null);
+
+
+  const userId = user;
 
   useEffect(() => {
+    const auth = getAuth();
+    const unsubscribe = onAuthStateChanged(auth, (user) => {
+       if(user.uid == "dpnQPGXw8udz0rwA8lUIFQ83mYp1"){
+          setUser("UDLUzchfSsVAAcl5ERXeaSmDy2o1"); 
+        }else{
+          setUser(user.uid); 
+        }
+    });
 
-    const capUrl = query(ref(db, `data/${userId}/product/c/coffee`))
-      onValue(capUrl, (snapshot) => {
+    return () => unsubscribe();
+  }, []);
+
+
+const fetchData = async () => {
+  const docRef = doc(db, `${userId}/oldData/type`);
+  
+  const docSnap = await getDoc(docRef);
+
+  if (docSnap.exists()) {
+    const data = docSnap.data();
+  } else {
+    console.log("Document байхгүй байна!");
+  }
+};
+
+
+  useEffect( () =>  {
+
+   fetchData();
+
+    
+
+      const firstUrl = query(ref(db, `data/${userId}${branchNumber}/product/a/position`))
+      onValue(firstUrl, (snapshot) => {
           const data = snapshot.val()
-          setCapStatus(data)
+          setFirst(data)
+      });
+      const secondUrl = query(ref(db, `data/${userId}${branchNumber}/product/b/position`))
+      onValue(secondUrl, (snapshot) => {
+          const data = snapshot.val()
+          setSecond(data)
+      });
+      const thirdUrl = query(ref(db, `data/${userId}${branchNumber}/product/c/position`))
+      onValue(thirdUrl, (snapshot) => {
+          const data = snapshot.val()
+          setThird(data)
       });
 
-      const americanoUrl = query(ref(db, `data/${userId}/product/a/coffee`))
-      onValue(americanoUrl, (snapshot) => {
+
+      const fourthUrl = query(ref(db, `data/${userId}${branchNumber}/product/d/position`))
+      onValue(fourthUrl, (snapshot) => {
           const data = snapshot.val()
-          setAmericanoStatus(data)
-      });
-      const latteUrl = query(ref(db, `data/${userId}/product/b/coffee`))
-      onValue(latteUrl, (snapshot) => {
-          const data = snapshot.val()
-          setLatteStatus(data)
+          setFourth(data)
       });
 
-
-      const mokachinoUrl = query(ref(db, `data/${userId}/product/d/coffee`))
-      onValue(mokachinoUrl, (snapshot) => {
+      const fifthUrl = query(ref(db, `data/${userId}${branchNumber}/product/e/position`))
+      onValue(fifthUrl, (snapshot) => {
           const data = snapshot.val()
-          setMokachinoStatus(data)
+          setFifth(data)
+      });
+      const sixthUrl = query(ref(db, `data/${userId}${branchNumber}/product/f/position`))
+      onValue(sixthUrl, (snapshot) => {
+          const data = snapshot.val()
+          setSixth(data)
       });
 
-      const chocolateUrl = query(ref(db, `data/${userId}/product/e/coffee`))
-      onValue(chocolateUrl, (snapshot) => {
-          const data = snapshot.val()
-          setChocolateStatus(data)
-      });
-
-      const cupUrl = query(ref(db, `data/${userId}/config/lid/work`))
+      const cupUrl = query(ref(db, `data/${userId}${branchNumber}/config/cup`))
       onValue(cupUrl, (snapshot) => {
           const data = snapshot.val()
           setCupStatus(data)
       });
       
-
-
-  }, []);
-
+  }, [user]);
 
 
 
+  
 
-  const americanoOn = () => {
+
+
+
+
+  const firstProductOn = () => {
     swal({
-        title: "Американо бэлтгэх гэж байгаадаа итгэлтэй байна уу?",
+        title: "Орео бэлтгэх гэж байна. Та аяга эхлээд буулгах команд өгсөн үү",
         icon: "warning",
         buttons: true,
         dangerMode: false,
@@ -93,26 +135,27 @@ function Controller() {
       })
       .then((willDelete) => {
         if (willDelete) {
-            update(ref(db, `data/${userId}/product/a`), {coffee: true}).then(() => {
-                console.log("кофе бэлтгэж байна")
+            update(ref(db, `data/${userId}${branchNumber}/product/a`), {position: true}).then(() => {
+                console.log("Бэлгэж байна")
             });
-          swal("Кофе бэлтгэж байна", {
+          swal("Бэлгэж байна", {
             icon: "success",
           });
+          
         } else {
           swal("Цуцлагдлаа");
         }
       });
     
 }
-const americanoOff = () => {
-    update(ref(db, `data/${userId}/product/a`), {coffee: false}).then(() => {
-        console.log("кофе бэлтгэж байна")
+const firstProductOff = () => {
+    update(ref(db, `data/${userId}${branchNumber}/product/a`), {position: false}).then(() => {
+        console.log("Бэлгэж байна")
     });
 }
-const latteOn = () => {
+const secondProductOn = () => {
     swal({
-        title: "Латте бэлтгэх гэж байгаадаа итгэлтэй байна уу?",
+        title: "Ногоон цайны Латте бэлтгэх гэж байна. Та аяга эхлээд буулгах команд өгсөн үү",
         icon: "warning",
         buttons: true,
         dangerMode: false,
@@ -120,10 +163,10 @@ const latteOn = () => {
       })
       .then((willDelete) => {
         if (willDelete) {
-            update(ref(db, `data/${userId}/product/b`), {coffee: true}).then(() => {
-                console.log("кофе бэлтгэж байна")
+            update(ref(db, `data/${userId}${branchNumber}/product/b`), {position: true}).then(() => {
+                console.log("Бэлгэж байна")
             });
-          swal("Кофе бэлтгэж байна", {
+          swal("Бэлгэж байна", {
             icon: "success",
           });
         } else {
@@ -132,17 +175,17 @@ const latteOn = () => {
       });
 
 }
-const latteOff = () => {
-    update(ref(db, `data/${userId}/product/b`), {coffee: false}).then(() => {
-        console.log("кофе бэлтгэж байна")
+const secondProductOff = () => {
+    update(ref(db, `data/${userId}${branchNumber}/product/b`), {position: false}).then(() => {
+        console.log("Бэлгэж байна")
     });
 
 }
 
-const cappuccinoOn = () => {
+const thirdProductOn = () => {
 
     swal({
-        title: "Капучино бэлтгэх гэж байгаадаа итгэлтэй байна уу?",
+        title: "Халуун шоколад бэлтгэх гэж байна. Та аяга эхлээд буулгах команд өгсөн үү",
         icon: "warning",
         buttons: true,
         dangerMode: false,
@@ -150,10 +193,10 @@ const cappuccinoOn = () => {
       })
       .then((willDelete) => {
         if (willDelete) {
-            update(ref(db, `data/${userId}/product/c`), {coffee: true}).then(() => {
-                console.log("кофе бэлтгэж байна")
+            update(ref(db, `data/${userId}${branchNumber}/product/c`), {position: true}).then(() => {
+                console.log("Бэлгэж байна")
             });
-          swal("Кофе бэлтгэж байна", {
+          swal("Бэлгэж байна", {
             icon: "success",
           });
         } else {
@@ -162,16 +205,16 @@ const cappuccinoOn = () => {
       });
 }
 
-const cappuccinoOff = () => {
+const thirdProductOff = () => {
 
-    update(ref(db, `data/${userId}/product/c`), {coffee: false}).then(() => {
-        console.log("кофе бэлтгэж байна")
+    update(ref(db, `data/${userId}${branchNumber}/product/c`), {position: false}).then(() => {
+        console.log("Бэлгэж байна")
     });
 }
-const mokachinoOn = () => {
+const fourthProductOn = () => {
 
     swal({
-        title: "Мокачино бэлтгэх гэж байгаадаа итгэлтэй байна уу?",
+        title: "Гүзээлзгэнэтэй Латте бэлтгэх гэж байна. Та аяга эхлээд буулгах команд өгсөн үү",
         icon: "warning",
         buttons: true,
         dangerMode: false,
@@ -179,10 +222,10 @@ const mokachinoOn = () => {
       })
       .then((willDelete) => {
         if (willDelete) {
-            update(ref(db, `data/${userId}/product/d`), {coffee: true}).then(() => {
-                console.log("кофе бэлтгэж байна")
+            update(ref(db, `data/${userId}${branchNumber}/product/d`), {position: true}).then(() => {
+                console.log("Бэлгэж байна")
             });
-          swal("Кофе бэлтгэж байна", {
+          swal("Бэлгэж байна", {
             icon: "success",
           });
         } else {
@@ -190,16 +233,16 @@ const mokachinoOn = () => {
         }
       });
 }
-const mokachinoOff = () => {
+const fourthProductOff = () => {
 
-    update(ref(db, `data/${userId}/product/d`), {coffee: false}).then(() => {
-        console.log("кофе бэлтгэж байна")
+    update(ref(db, `data/${userId}${branchNumber}/product/d`), {position: false}).then(() => {
+        console.log("Бэлгэж байна")
     });
 }
 
-const hotChocolateOn = () => {
+const fifthProductOn = () => {
     swal({
-        title: "Халуун шоколад бэлтгэх гэж байгаадаа итгэлтэй байна уу?",
+        title: "Гүзээлзгэнэтэй шоколад бэлтгэх гэж байна. Та аяга эхлээд буулгах команд өгсөн үү",
         icon: "warning",
         buttons: true,
         dangerMode: false,
@@ -207,7 +250,7 @@ const hotChocolateOn = () => {
       })
       .then((willDelete) => {
         if (willDelete) {
-            update(ref(db, `data/${userId}/product/e`), {coffee: true}).then(() => {
+            update(ref(db, `data/${userId}${branchNumber}/product/e`), {position: true}).then(() => {
                 console.log("Халуун шоколад бэлтгэж байна")
             });
           swal("Халуун шоколад бэлтгэж байна", {
@@ -219,11 +262,44 @@ const hotChocolateOn = () => {
       });
 }
 
-const hotChocolateOff = () => {
-    update(ref(db, `data/${userId}/product/e`), {coffee: false}).then(() => {
-        console.log("Кофе бэлтгэж байна")
+const fifthProductOff = () => {
+    update(ref(db, `data/${userId}${branchNumber}/product/e`), {position: false}).then(() => {
+        console.log("Бэлгэж байна")
     });
 }
+
+
+const sixthProductOn = () => {
+
+    swal({
+        title: "Гүзээлзгэнэтэй Ногоон Цай бэлтгэх гэж байна. Та аяга эхлээд буулгах команд өгсөн үү",
+        icon: "warning",
+        buttons: true,
+        dangerMode: false,
+        
+      })
+      .then((willDelete) => {
+        if (willDelete) {
+            update(ref(db, `data/${userId}${branchNumber}/product/f`), {position: true}).then(() => {
+                console.log("Бэлгэж байна")
+            });
+          swal("Бэлгэж байна", {
+            icon: "success",
+          });
+        } else {
+          swal("Цуцлагдлаа");
+        }
+      });
+}
+const sixthProductOff = () => {
+
+    update(ref(db, `data/${userId}${branchNumber}/product/f`), {position: false}).then(() => {
+        console.log("Бэлгэж байна")
+    });
+}
+
+
+
 
 const cupon = () => {
     swal({
@@ -235,12 +311,13 @@ const cupon = () => {
       })
       .then((willDelete) => {
         if (willDelete) {
-            update(ref(db, `data/${userId}/config/lid`), {work: true}).then(() => {
+            update(ref(db, `data/${userId}${branchNumber}/config`), {cup: true}).then(() => {
                 console.log("on")
             });
           swal("Аяга унагаж байна.", {
             icon: "success",
           });
+
         } else {
           swal("Цуцлагдлаа");
         }
@@ -249,9 +326,11 @@ const cupon = () => {
 }
 
 const cupoff = () => {
-    update(ref(db, `data/${userId}/config/lid`), {work: false}).then(() => {
+    update(ref(db, `data/${userId}${branchNumber}/config`), {cup: false}).then(() => {
         console.log("on")
     });
+
+    
     
 }
 
@@ -273,11 +352,11 @@ const cupoff = () => {
                     <div className="container-fluid">
                         <div className="row mb-2">
                             <div className="col-sm-6">
-                                <h1 className="m-0">Тохиргоо</h1>
+                                <h1 className="m-0">{branchTitle}</h1>
                             </div>
                             <div className="col-sm-6">
                                 <ol className="breadcrumb float-sm-right">
-                                    <li className="breadcrumb-item active">EZ COFFEE TO GO</li>
+                                    <li className="breadcrumb-item active">ENJOY24</li>
                                 </ol>
                             </div>
                         </div>
@@ -340,15 +419,15 @@ const cupoff = () => {
 
                                         <div className="col-lg-4 col-12">
                                             <div className="card-body">
-                                                {americanoStatus ? <div className="card">
+                                                {firstStatus ? <div className="card">
                                                     <div className="card-header">
-                                                    Американо бэлтгэх
+                                                    Орео
                                                     </div>
 
                                                     <div className="card-body">
                                                         {
                                             <div className="btn btn-app bg-danger"
-                                            onClick={americanoOff}>
+                                            onClick={firstProductOff}>
                                             <span className="badge bg-warning">on</span>
                                             <i className="fas fa-stop"></i>
                                             Цуцлах
@@ -356,13 +435,13 @@ const cupoff = () => {
                                         } </div>
                                                 </div>: <div className="card">
                                                     <div className="card-header">
-                                                    Американо бэлтгэх
+                                                    Орео
                                                     </div>
 
                                                     <div className="card-body">
                                                         {
                                             <div className="btn btn-app bg-success"
-                                            onClick={americanoOn}>
+                                            onClick={firstProductOn}>
                                             <span className="badge bg-warning">off</span>
                                             <i className="fas fa-play"></i>
                                             Идэвхжүүлэх
@@ -375,15 +454,15 @@ const cupoff = () => {
 
                                         <div className="col-lg-4 col-12">
                                             <div className="card-body">
-                                                {latteStatus ? <div className="card">
+                                                {secondStatus ? <div className="card">
                                                     <div className="card-header">
-                                                    Латте бэлтгэх
+                                                    Ногоон цайны Латте
                                                     </div>
 
                                                     <div className="card-body">
                                                         {
                                             <div className="btn btn-app bg-danger"
-                                            onClick={latteOff}>
+                                            onClick={secondProductOff}>
                                             <span className="badge bg-warning">on</span>
                                             <i className="fas fa-stop"></i>
                                             Цуцлах
@@ -391,13 +470,13 @@ const cupoff = () => {
                                         } </div>
                                                 </div>: <div className="card">
                                                     <div className="card-header">
-                                                    Латте бэлтгэх
+                                                    Ногоон цайны Латте
                                                     </div>
 
                                                     <div className="card-body">
                                                         {
                                             <div className="btn btn-app bg-success"
-                                            onClick={latteOn}>
+                                            onClick={secondProductOn}>
                                             <span className="badge bg-warning">off</span>
                                             <i className="fas fa-play"></i>
                                             Идэвхжүүлэх
@@ -412,15 +491,15 @@ const cupoff = () => {
 
                                         <div className="col-lg-4 col-12">
                                             <div className="card-body">
-                                                {mokachinoStatus ? <div className="card">
+                                                {thirdStatus ? <div className="card">
                                                     <div className="card-header">
-                                                    Мокачино бэлтгэх
+                                                    Халуун шоколад
                                                     </div>
 
                                                     <div className="card-body">
                                                         {
                                             <div className="btn btn-app bg-danger"
-                                            onClick={mokachinoOff}>
+                                            onClick={thirdProductOff}>
                                             <span className="badge bg-warning">on</span>
                                             <i className="fas fa-stop"></i>
                                             Цуцлах
@@ -428,13 +507,13 @@ const cupoff = () => {
                                         } </div>
                                                 </div>: <div className="card">
                                                     <div className="card-header">
-                                                    Мокачино бэлтгэх
+                                                    Халуун шоколад
                                                     </div>
 
                                                     <div className="card-body">
                                                         {
                                             <div className="btn btn-app bg-success"
-                                            onClick={mokachinoOn}>
+                                            onClick={thirdProductOn}>
                                             <span className="badge bg-warning">off</span>
                                             <i className="fas fa-play"></i>
                                             Идэвхжүүлэх
@@ -447,15 +526,15 @@ const cupoff = () => {
 
                                         <div className="col-lg-4 col-12">
                                             <div className="card-body">
-                                                {capStatus ? <div className="card">
+                                                {fouthStatus ? <div className="card">
                                                     <div className="card-header">
-                                                    Капучино бэлтгэх
+                                                    Гүзээлзгэнэтэй Латте
                                                     </div>
 
                                                     <div className="card-body">
                                                         {
                                             <div className="btn btn-app bg-danger"
-                                            onClick={cappuccinoOff}>
+                                            onClick={fourthProductOff}>
                                             <span className="badge bg-warning">on</span>
                                             <i className="fas fa-stop"></i>
                                             Цуцлах
@@ -463,13 +542,13 @@ const cupoff = () => {
                                         } </div>
                                                 </div>: <div className="card">
                                                     <div className="card-header">
-                                                    Капучино бэлтгэх
+                                                    Гүзээлзгэнэтэй Латте
                                                     </div>
 
                                                     <div className="card-body">
                                                         {
                                             <div className="btn btn-app bg-success"
-                                            onClick={cappuccinoOn}>
+                                            onClick={fourthProductOn}>
                                             <span className="badge bg-warning">off</span>
                                             <i className="fas fa-play"></i>
                                             Идэвхжүүлэх
@@ -482,15 +561,15 @@ const cupoff = () => {
 
                                         <div className="col-lg-4 col-12">
                                             <div className="card-body">
-                                                {hotChocolateStatus ? <div className="card">
+                                                {fifthStatus ? <div className="card">
                                                     <div className="card-header">
-                                                    Халуун шоколад авах
+                                                    Гүзээлзгэнэтэй шоколад
                                                     </div>
 
                                                     <div className="card-body">
                                                         {
                                             <div className="btn btn-app bg-danger"
-                                            onClick={hotChocolateOff}>
+                                            onClick={fifthProductOff}>
                                             <span className="badge bg-warning">on</span>
                                             <i className="fas fa-stop"></i>
                                             Цуцлах
@@ -498,13 +577,48 @@ const cupoff = () => {
                                         } </div>
                                                 </div>: <div className="card">
                                                     <div className="card-header">
-                                                    Халуун шоколад авах
+                                                    Гүзээлзгэнэтэй шоколад
                                                     </div>
 
                                                     <div className="card-body">
                                                         {
                                             <div className="btn btn-app bg-success"
-                                            onClick={hotChocolateOn}>
+                                            onClick={fifthProductOn}>
+                                            <span className="badge bg-warning">off</span>
+                                            <i className="fas fa-play"></i>
+                                            Идэвхжүүлэх
+                                        </div>  
+                                        } </div>
+                                                </div> }
+                                                
+                                            </div>
+                                        </div>
+
+                                        <div className="col-lg-4 col-12">
+                                            <div className="card-body">
+                                                {sixthStatus ? <div className="card">
+                                                    <div className="card-header">
+                                                    Гүзээлзгэнэтэй Ногоон Цай
+                                                    </div>
+
+                                                    <div className="card-body">
+                                                        {
+                                            <div className="btn btn-app bg-danger"
+                                            onClick={sixthProductOff}>
+                                            <span className="badge bg-warning">on</span>
+                                            <i className="fas fa-stop"></i>
+                                            Цуцлах
+                                        </div>  
+                                        } </div>
+                                                </div>: <div className="card">
+                                                    <div className="card-header">
+                                                    Гүзээлзгэнэтэй Ногоон Цай
+                                                    </div>
+
+                                                    <div className="card-body">
+                                                        {
+                                            <div className="btn btn-app bg-success"
+                                            onClick={sixthProductOn}>
                                             <span className="badge bg-warning">off</span>
                                             <i className="fas fa-play"></i>
                                             Идэвхжүүлэх

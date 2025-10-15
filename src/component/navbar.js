@@ -4,10 +4,14 @@ import { auth } from './auth/auth';
 import { NavLink, useNavigate, Link } from 'react-router-dom'
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { useAuth } from '../component/context/context';
+
 
 
 function Navbar(props) {
     const navigate = useNavigate();
+      const { logout } = useAuth();
+    
 
     const handleLogout = () => {               
         signOut(auth).then(() => {
@@ -47,7 +51,7 @@ function Navbar(props) {
             {/* Notifications Dropdown Menu */}
             <li className="nav-item">
             
-            <a onClick={handleLogout} className="nav-link" data-widget="control-sidebar" data-controlsidebar-slide="true" href="" role="button">
+            <a onClick={logout} className="nav-link" data-widget="control-sidebar" data-controlsidebar-slide="true" href="" role="button">
             <p>Гарах</p>
             </a>
             </li>

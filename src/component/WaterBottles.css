@@ -1,0 +1,84 @@
+body {
+    font-family: 'Roboto', sans-serif; /* Modern font */
+    background-color: #f8f9fa; /* Light background */
+  }
+  
+  .water-bottles-container {
+    display: flex;
+    justify-content: space-around;
+    align-items: flex-end;
+    flex-wrap: wrap; /* Allows wrapping on smaller screens */
+    width: 100%;
+    margin: 50px 0;
+  }
+  
+  .water-bottle-wrapper {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-bottom: 20px; /* Adds space between rows */
+  }
+  
+  .water-bottle {
+    position: relative;
+    width: 12vw; /* Relative width based on viewport */
+    height: 35vh; /* Relative height based on viewport */
+    max-width: 60px; /* Maximum width */
+    max-height: 150px; /* Maximum height */
+    border: 2px solid #000;
+    border-radius: 12px; /* Rounded corners */
+    overflow: hidden;
+    background: linear-gradient(180deg, #e0e0e0 0%, #c0c0c0 100%); /* Subtle gradient */
+    box-shadow: 0 6px 12px rgba(0, 0, 0, 0.3); /* Enhanced shadow */
+    display: flex;
+    justify-content: center;
+    align-items: flex-end;
+    transition: transform 0.3s, box-shadow 0.3s; /* Smooth transform and shadow */
+  }
+  
+  .water-bottle:hover {
+    transform: translateY(-8px); /* Slight lift effect */
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.4); /* Deeper shadow on hover */
+  }
+  
+  .water {
+    position: absolute;
+    bottom: 0;
+    width: 100%;
+    border-radius: 8px 8px 0 0; /* Rounded top corners */
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0.3) 100%); /* Light gradient on top */
+  }
+  
+  .value {
+    margin-top: 10px; /* Adds space between the bottle and the value */
+    text-align: center;
+    color: #333;
+    font-weight: bold;
+    font-size: 1.2rem; /* Slightly larger font */
+    text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.2); /* Subtle text shadow */
+  }
+  
+  .name {
+    margin-top: 5px; /* Adds space between the value and the name */
+    margin-bottom: 5px; /* Adds space between the value and the name */
+    text-align: center;
+    color: #080808;
+    font-weight: 500; /* Slightly lighter font */
+    font-size: 0.7rem; /* Adjusted font size */
+  }
+  
+  /* Media queries for smaller screens */
+  @media (max-width: 768px) {
+    .water-bottle {
+      width: 15vw; /* Adjust width for smaller screens */
+      height: 40vh; /* Adjust height for smaller screens */
+    }
+  }
+  
+  @media (max-width: 480px) {
+    .water-bottle {
+      width: 20vw; /* Further adjustment for very small screens */
+      height: 45vh; /* Further adjustment for very small screens */
+    }
+  }
+  

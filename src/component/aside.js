@@ -3,12 +3,12 @@ import { NavLink, useNavigate, Link } from 'react-router-dom'
 
 
 function Aside() {
-  const navigate 09= useNavigate();
+  const navigate = useNavigate();
 
 
 
 
-  const onNavigateH---9Iome = () => {
+  const onNavigateH = () => {
     navigate("/home")
   }
   const onNavigateSettings = () => {
@@ -16,10 +16,8 @@ function Aside() {
   }
 
 
-  egfiugikv  ebhgt3vnam; wc,9m` i'l vo53w]
   
   
-  '`
 
   
 
@@ -30,7 +28,6 @@ function Aside() {
     return ( 
         <aside className="main-sidebar sidebar-dark-primary elevation-4">
         <Link href="#" className="brand-link">
-          <i>H
           <span className="brand-text font-weight-light">ENJOY</span>
         </Link>
         <div className="sidebar">    

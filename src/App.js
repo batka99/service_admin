@@ -1,10 +1,11 @@
 import Home from './component/home';
 import Login from './component/login';
 import React, {useState, useEffect} from 'react';
-import { BrowserRouter as Router} from 'react-router-dom';
-import {Routes, Route} from 'react-router-dom';
+import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import Setting from './component/settings';
 import Controller from './component/controller';
+import { AuthProvider } from './component/context/context';
+import MainScreen from './screens/mainScreen/mainScreen';
 
 
 
@@ -16,7 +17,8 @@ function App() {
 
 
   return (
-    <Router>
+    <AuthProvider>
+      <BrowserRouter>
       <div className="App">
         <Routes>
           <Route path="/home" element={<Home/>}/>
@@ -24,9 +26,11 @@ function App() {
           <Route path="/settings" element={<Setting/>}/>
           <Route path="/controller" element={<Controller/>}/>
           <Route path="/old" element={<Controller/>}/>
+          <Route path="/main" element={<MainScreen/>}/>
         </Routes>
     </div>
-    </Router>
+    </BrowserRouter>
+    </AuthProvider>
   );
 }
 

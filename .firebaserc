@@ -1,5 +1,9 @@
 {
   "projects": {
-    "default": "ez-coffee-2bf21"
-  }
+    "default": "enjoy24-f4118",
+    "enjoy24-f4118": "enjoy24-f4118",
+    " ": "drink-b4747"
+  },
+  "targets": {},
+  "etags": {}
 }

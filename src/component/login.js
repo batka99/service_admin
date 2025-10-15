@@ -3,17 +3,51 @@ import {signInWithEmailAndPassword} from 'firebase/auth';
 import {auth} from '../component/auth/auth';
 import { useNavigate} from 'react-router-dom'
 import logo from '../images/logodark.png';
+import { useAuth } from "../component/context/context";
+
 
 function Login() {
-    const navigate = useNavigate();
-    const [email, setEmail] = useState('');
-    const [password, setPassword] = useState('');
     const [error, setError] = useState(false);
+    const [email, setEmail] = useState("");
+    const [password, setPassword] = useState("");
+    const [errorMessage, setErrorMessage] = useState("");
+    const [loading, setLoading] = useState(false);
+    const [isValidEmail, setIsValidEmail] = useState(true);
+    const navigate = useNavigate();
+
+    const { login } = useAuth();
+
+    const validateEmail = (email) => {
+        const emailRegex = /^[a-zA-Z0-9._-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,6}$/;
+        return emailRegex.test(email);
+      };
+
+    const handleSubmit = async (e) => {
+        e.preventDefault();
+    
+        if (!validateEmail(email)) {
+          setIsValidEmail(false);
+          return;
+        }
+    
+        setLoading(true);
+        setErrorMessage("");
+    
+        try {
+          await login(email, password); // Call the login function from context
+          navigate(`/home`); // Redirect to home or dashboard
+        } catch (error) {
+          setErrorMessage("Уучлаарай нэвтрэх нэр болон нууц үг буруу байна");
+        } finally {
+          setLoading(false);
+        }
+      };
 
 
     const onLogin = (e) => {
         e.preventDefault();
         signInWithEmailAndPassword(auth, email, password).then((userCredential) => { // Signed in
+
             navigate("/home")
         }).catch((error) => {
             const errorCode = error.code;
@@ -38,7 +72,7 @@ function Login() {
                                 width={200}
                                 height={80}
                                 className='mb-4 mt-4'/>
-                            <form>
+                            <form onSubmit={handleSubmit}>
                             <div className="input-group mb-3">
                                 <input type="email" className="form-control" placeholder="Email" required
                                     onChange={
